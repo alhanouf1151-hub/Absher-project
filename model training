@@ -1,0 +1,50 @@
+
+
+import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, classification_report
+
+# 1) استيراد المكتبات
+import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, classification_report
+
+# 2) تحميل البيانات
+data = pd.read_csv("messages.csv")   # يجب أن يحتوي الملف على عمودين: message, label
+
+# 3) فصل الرسائل عن التصنيفات
+X = data["message"]   # نص الرسالة
+y = data["label"]     # آمن / مشبوه
+
+# 4) تقسيم البيانات إلى تدريب واختبار
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42)
+
+# 5) تحويل النصوص إلى أرقام باستخدام TF-IDF
+vectorizer = TfidfVectorizer()
+X_train_tfidf = vectorizer.fit_transform(X_train)
+X_test_tfidf = vectorizer.transform(X_test)
+
+# 6) إنشاء النموذج وتدريبه
+model = LogisticRegression()
+model.fit(X_train_tfidf, y_train)
+
+# 7) التنبؤ على بيانات الاختبار
+y_pred = model.predict(X_test_tfidf)
+
+# 8) تقييم دقة النموذج
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print(classification_report(y_test, y_pred))
+
+# 9) تجربة النموذج على رسالة جديدة
+new_message = ["هذا رابط احتيالي للحصول على جائزة"]
+new_message_tfidf = vectorizer.transform(new_message)
+prediction = model.predict(new_message_tfidf)
+
+print("Prediction:", prediction[0])
